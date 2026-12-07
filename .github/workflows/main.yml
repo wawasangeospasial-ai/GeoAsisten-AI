@@ -1,0 +1,118 @@
+
+name: GeoAsisten-AI Plugin Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  plugin-check:
+    name: Check QGIS Plugin
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Check plugin structure and metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import configparser
+          import sys
+
+          excluded = {".git", "__pycache__", ".github", ".pytest_cache"}
+          metadata_files = [
+              p for p in Path(".").rglob("metadata.txt")
+              if not excluded.intersection(p.parts)
+          ]
+
+          if not metadata_files:
+              print("FAIL: metadata.txt tidak ditemukan")
+              sys.exit(1)
+
+          required = [
+              "name",
+              "qgisMinimumVersion",
+              "description",
+              "about",
+              "version",
+              "author",
+          ]
+
+          for metadata in metadata_files:
+              print(f"\nMemeriksa: {metadata}")
+
+              parser = configparser.ConfigParser(
+                  interpolation=None
+              )
+
+              try:
+                  parser.read(metadata, encoding="utf-8")
+                  if not parser.has_section("general"):
+                      raise ValueError("Bagian [general] tidak ditemukan")
+
+                  section = parser["general"]
+
+                  missing = [
+                      key for key in required
+                      if not section.get(key, "").strip()
+                  ]
+
+                  if missing:
+                      raise ValueError(
+                          "Metadata kosong/tidak ada: " + ", ".join(missing)
+                      )
+
+                  plugin_dir = metadata.parent
+
+                  if not (plugin_dir / "__init__.py").is_file():
+                      raise ValueError("__init__.py tidak ditemukan")
+
+                  print("PASS: Struktur dan metadata valid")
+
+              except Exception as error:
+                  print(f"FAIL: {error}")
+                  sys.exit(1)
+          PY
+
+      - name: Check Python syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import py_compile
+          import sys
+
+          excluded = {".git", "__pycache__", ".github"}
+          files = [
+              p for p in Path(".").rglob("*.py")
+              if not excluded.intersection(p.parts)
+          ]
+
+          if not files:
+              print("FAIL: File Python tidak ditemukan")
+              sys.exit(1)
+
+          failed = []
+
+          for file in files:
+              try:
+                  py_compile.compile(str(file), doraise=True)
+                  print(f"PASS: {file}")
+              except py_compile.PyCompileError as error:
+                  print(f"FAIL: {file}: {error}")
+                  failed.append(file)
+
+          if failed:
+              sys.exit(1)
+
+          print(f"\nPASS: {len(files)} file Python lolos pemeriksaan sintaks")
+          PY
