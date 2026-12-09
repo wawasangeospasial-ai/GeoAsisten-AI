@@ -28,7 +28,7 @@ try:  # Qt6: QAction pindah ke QtGui
 except ImportError:  # Qt5
     from qgis.PyQt.QtWidgets import QAction
 # Import the code for the DockWidget
-from .geoasisten_ai_wasgeo_dockwidget import GeoAsistenDockWidget
+from .ui.dockwidget import GeoAsistenDockWidget
 import os.path
 
 
@@ -182,7 +182,10 @@ class GeoAsistenWasgeo:
         #print "** CLOSING GeoAsistenWasgeo"
 
         # disconnects
-        self.dockwidget.closingPlugin.disconnect(self.onClosePlugin)
+        try:
+            self.dockwidget.closingPlugin.disconnect(self.onClosePlugin)
+        except (TypeError, RuntimeError):
+            pass
 
         # remove this statement if dockwidget is to remain
         # for reuse if plugin is reopened
@@ -194,39 +197,45 @@ class GeoAsistenWasgeo:
 
 
     def unload(self):
-        """Removes the plugin menu item and icon from QGIS GUI."""
-
-        #print "** UNLOAD GeoAsistenWasgeo"
+        """Removes the plugin menu item, icon and dock widget from QGIS GUI."""
 
         for action in self.actions:
             self.iface.removePluginMenu(
                 self.tr(u'&GeoAsisten AI by Wasgeo'),
                 action)
             self.iface.removeToolBarIcon(action)
-        # remove the toolbar
-        del self.toolbar
+        self.actions = []
+
+        if self.dockwidget is not None:
+            try:
+                self.dockwidget.closingPlugin.disconnect(self.onClosePlugin)
+            except (TypeError, RuntimeError):
+                pass
+            self.iface.removeDockWidget(self.dockwidget)
+            self.dockwidget.deleteLater()
+            self.dockwidget = None
+        self.pluginIsActive = False
+
+        if self.toolbar is not None:
+            self.iface.mainWindow().removeToolBar(self.toolbar)
+            self.toolbar.deleteLater()
+            self.toolbar = None
 
     #--------------------------------------------------------------------------
 
     def run(self):
         """Run method that loads and starts the plugin"""
 
+        if self.dockwidget is None:
+            # Buat dockwidget sekali saja dengan parent jendela utama QGIS
+            self.dockwidget = GeoAsistenDockWidget(self.iface.mainWindow())
+            self.iface.addDockWidget(
+                Qt.DockWidgetArea.RightDockWidgetArea, self.dockwidget)
+
         if not self.pluginIsActive:
             self.pluginIsActive = True
-
-            #print "** STARTING GeoAsistenWasgeo"
-
-            # dockwidget may not exist if:
-            #    first run of plugin
-            #    removed on close (see self.onClosePlugin method)
-            if self.dockwidget == None:
-                # Create the dockwidget (after translation) and keep reference
-                self.dockwidget = GeoAsistenDockWidget()
-
-            # connect to provide cleanup on closing of dockwidget
             self.dockwidget.closingPlugin.connect(self.onClosePlugin)
 
-            # show the dockwidget
-            # TODO: fix to allow choice of dock location
-            self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dockwidget)
-            self.dockwidget.show()
+        # Selalu tampilkan & fokuskan, termasuk bila dock hanya disembunyikan
+        self.dockwidget.show()
+        self.dockwidget.raise_()

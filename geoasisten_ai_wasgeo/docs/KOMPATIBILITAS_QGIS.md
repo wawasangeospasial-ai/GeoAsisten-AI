@@ -1,79 +1,100 @@
-# Kompatibilitas QGIS dan batasan
+# QGIS Compatibility and Known Limitations
 
-## Deklarasi metadata
+## Metadata declaration
 
-Berkas `metadata.txt` pada paket menyatakan:
+The package `metadata.txt` declares:
 
 - `qgisMinimumVersion=3.34`
-- `qgisMaximumVersion=3.99`
-- `version=0.1`
+- `qgisMaximumVersion=4.99`
+- `version=0.3`
 
-Minimum 3.34 dipilih karena sesuai lingkungan pengujian pengembang. Kode memakai API yang membutuhkan QGIS 3.30 ke atas (`Qgis.LayerType`, `Qgis.GeometryType`, `Qgis.DistanceUnit`, `writeAsVectorFormatV3`) dan Python 3.9 ke atas (`str.removeprefix`), sehingga versi lebih lama tidak didukung. Versi di antara 3.30 dan 3.34 mungkin berjalan tetapi belum diuji.
+QGIS 3.34 is the minimum declared version and matches the primary developer test environment. The code uses APIs available in QGIS 3.30 and later (`Qgis.LayerType`, `Qgis.GeometryType`, `Qgis.DistanceUnit`, and `writeAsVectorFormatV3`) and Python 3.9 or later (`str.removeprefix`). Versions older than QGIS 3.34 are not declared as supported. Versions between 3.30 and 3.34 may work but have not been tested.
 
-Maksimum dinyatakan **3.99 secara sengaja**: plugin ini belum diuji di QGIS 4. Tanpa baris ini repositori resmi tetap menganggap batas atas 3.99, tetapi menyatakannya eksplisit mencegah salah paham. Flag `supportsQt6=True` pada dokumentasi lama sudah dihapus dari QGIS dan tidak lagi dikenali; satu-satunya penentu daftar "QGIS 4 ready" adalah `qgisMaximumVersion` (4.99 atau lebih).
+The maximum is set to **4.99** to allow installation on QGIS releases up to that metadata version. QGIS 4.4.0 has received partial manual testing, but the full QGIS 4 compatibility matrix has not been completed. Therefore, the metadata maximum must not be interpreted as a claim of full QGIS 4 compatibility or as evidence that every QGIS 4 release is supported. Review the tested features and limitations below before deployment.
 
-## Status QGIS 4 / Qt6
+## QGIS 4 / Qt6 status
 
-**Status: disiapkan, belum diuji.** Tidak ada pengujian pada build QGIS 4 atau PyQt6 untuk paket ini.
+**Status: partially tested on QGIS 4.4.0** (Qt 6.11.3, Python 3.12.16, Windows 11), based on previously reported developer manual tests:
 
-Perubahan yang sudah dilakukan agar satu basis kode dapat berjalan di PyQt5 (QGIS 3.34) dan PyQt6 (QGIS 4):
+- The plugin loaded and was enabled without a traceback; the panel and AI provider connection worked.
+- `geoasisten_security_self_test()`: 8 passed, 0 failed, 0 warnings in the latest reported QGIS 4.4.0 test.
+- Layer inspection, algorithm discovery, Buffer (`native:buffer`), Slope (`gdal:slope`), and adding a raster to the project.
+- A4 landscape map layout and PDF/PNG export (the rendered output was checked and was not blank).
+- Categorized and graduated symbology, and raster pseudocolor symbology.
+- Saving a vector layer to GeoPackage and reopening it successfully.
 
-- Enum Qt memakai nama bertingkat (`Qt.AlignmentFlag.AlignHCenter`, `Qt.DockWidgetArea.RightDockWidgetArea`, `QMessageBox.StandardButton.Yes`, `QPalette.ColorRole.Window`, dan sejenisnya). Bentuk lama tanpa tingkat tidak diterima PyQt6.
-- `QVariant` tidak lagi diimpor di level atas modul (PyQt6 tidak menyediakannya). Satu-satunya pemakaian, konversi nilai ke JSON, berada dalam impor yang dijaga `try/except`. Nilai `NULL` diambil dari `qgis.core`.
-- `QAction` diimpor dari `QtGui` lebih dulu, dengan fallback ke `QtWidgets` untuk Qt5.
-- `QFont` dibuat lewat fungsi bantu (`setBold`) karena konstruktor dengan bobot enum ditolak PyQt6.
-- Enum QGIS memakai nama baru (`Qgis.LayerType`, `Qgis.GeometryType`, `Qgis.DistanceUnit`, `Qgis.MessageLevel`). Enum yang namanya berbeda antar rilis QGIS 3.x/4 dirujuk lewat `_enum_first()` yang mencoba beberapa nama berurutan.
-- Bendera parameter opsional pada Processing tidak lagi memakai nilai cadangan angka `1` (nilai sebenarnya `1 << 3`), yang akan salah pada QGIS yang tidak lagi menyediakan nama lama.
+**Not verified on QGIS 4:** `tool_save_project`, portrait layouts and paper sizes other than A4, symbology on large datasets, and macOS/Linux. Risk-classification and confirmation fail-closed logic are covered by the latest security self-test, but this does not replace a full end-to-end GUI workflow test. Known cartographic observations from the earlier QGIS 4 test: analysis rasters may be added above vector layers and obscure them in a layout; landscape maps may have unused space at the top or bottom.
 
-Yang belum terjamin tanpa pengujian di QGIS 4: perilaku `QgsLegendStyle`, `QgsLayoutItemShape`, ekspor layout, penulisan vektor, `QgsColorRampShader`, dan tampilan dock/dialog. Perilaku Qt6 yang bukan soal nama enum (mis. penanganan tipe yang lebih ketat) hanya bisa ditemukan dengan menjalankan plugin.
+The following compatibility changes were made to support a shared codebase for PyQt5 (QGIS 3.34) and PyQt6 (QGIS 4):
 
-### Checklist sebelum menaikkan `qgisMaximumVersion` ke 4.99
+- Qt enums use scoped names such as `Qt.AlignmentFlag.AlignHCenter`, `Qt.DockWidgetArea.RightDockWidgetArea`, `QMessageBox.StandardButton.Yes`, and `QPalette.ColorRole.Window`. Unscoped legacy forms are not accepted by PyQt6.
+- `QVariant` is no longer imported at module top level because PyQt6 does not provide it there. Its remaining use for JSON value conversion is guarded by `try/except`; `NULL` is imported from `qgis.core`.
+- `QAction` is imported from `QtGui` first, with a fallback to `QtWidgets` for Qt5.
+- `QFont` is created through a helper (`setBold`) because the constructor using the enum weight was rejected by PyQt6.
+- QGIS enums use the newer names (`Qgis.LayerType`, `Qgis.GeometryType`, `Qgis.DistanceUnit`, and `Qgis.MessageLevel`). Names that differ between QGIS 3.x and 4 are resolved through `_enum_first()`.
+- Optional Processing parameter flags no longer use the numeric fallback `1` (the actual value is `1 << 3`), which could be incorrect on QGIS versions that no longer provide the old name.
 
-1. Muat plugin di QGIS 4 pada profil baru; pastikan tidak ada traceback saat impor (Message Log tab Python Errors).
-2. Jalankan pemeriksaan statis resmi: gambar Docker `qgis/pyqgis4-checker` atau skrip `pyqt5_to_pyqt6.py` dari repositori QGIS, dan pastikan tidak ada temuan baru.
-3. Buka panel dan dialog Pengaturan, simpan API key, dan jalankan Tes Koneksi.
-4. Jalankan seluruh matriks pada bagian "Rencana matriks kompatibilitas" di bawah, termasuk pembuatan layout, ekspor PDF/PNG, simbologi (single, categorized, graduated, raster pseudocolor), dan penyimpanan vektor.
-5. Jalankan `geoasisten_security_self_test()` dan pastikan semua PASS.
-6. Hanya setelah semuanya lulus, ubah `qgisMaximumVersion=4.99` dan perbarui dokumen ini.
+The following behavior still requires live QGIS 4 testing: `QgsLegendStyle`, `QgsLayoutItemShape`, layout export, vector writing, `QgsColorRampShader`, and dock/dialog rendering. Qt6 behavior beyond enum names (for example, stricter type handling) can only be verified by running the plugin.
 
-## Lingkungan pengujian yang diketahui
+### QGIS 4 test checklist
 
-Riwayat pengujian pengembang yang menjadi dasar paket ini terutama menggunakan QGIS 3.34 pada Windows. Plugin juga dilaporkan dipasang dan dikonfigurasi pada profil QGIS baru.
+The following checks are still required before claiming full QGIS 4 compatibility:
 
-Informasi ini bukan pengujian matriks penuh lintas sistem operasi dan versi QGIS.
+1. Load the plugin in QGIS 4 using a new profile; confirm there is no import traceback (check Message Log / Python Errors).
+2. Run the official static compatibility checks, such as the `qgis/pyqgis4-checker` Docker image or the `pyqt5_to_pyqt6.py` script from the QGIS repository, and review any findings.
+3. Open the panel and Settings dialog, save an API key, and run Test Connection.
+4. Run the full compatibility matrix below, including layout creation, PDF/PNG export, symbology (single, categorized, graduated, raster pseudocolor), and vector saving.
+5. Run `geoasisten_security_self_test()` and confirm all tests pass.
+6. Record the tested QGIS 4 versions and any limitations. Keep the compatibility statement limited to the versions and features actually tested; the metadata maximum of `4.99` alone does not establish full compatibility.
 
-## Rekomendasi penggunaan beta
+## Known test environments
 
-- Gunakan versi QGIS yang sama atau mendekati lingkungan pengujian pengembang untuk uji coba awal.
-- Sebelum digunakan pada pekerjaan penting, buat salinan proyek dan data.
-- Uji pada profil QGIS terpisah terlebih dahulu.
-- Pastikan provider Processing yang diperlukan sudah terpasang dan aktif.
-- Pastikan Authentication Manager dan Master Password QGIS dapat digunakan jika memakai API key cloud.
-- Pertahankan Tool-Only Execution aktif.
+The primary live test environment for the current 0.3 release is QGIS 3.34.11 on Windows. The developer also reported installation/configuration on a new QGIS profile. QGIS 4.4.0 has partial test coverage. The latest reported security self-test on QGIS 4.4.0 passed 8 tests with 0 failures and 0 warnings; this does not establish full functional compatibility.
 
-## Yang belum dapat diklaim
+The following additional QGIS 3.34.11 live tests were reported for the 0.3 refactored package:
 
-Berdasarkan bukti yang tersedia, paket ini belum boleh mengklaim:
+- Security self-test: 8 passed, 0 failed, 0 warnings.
+- Non-Processing tool checks, including adding a raster, layer management (rename, visibility, opacity), feature reading, layer lookup, duplication, and unique-value retrieval.
+- Multi-step Processing workflow: Buffer (3 features) → Clip (3 features) → Dissolve (1 feature), with output CRS EPSG:32750.
+- Attribute join between a polygon layer and an Excel table using `KODE_WIL`: 5 matched records, 0 unjoinable records, 5 output features, EPSG:32750.
+- Layout exports: A4 portrait, A4 landscape, A3 portrait, and A3 landscape. The developer/user reported that all four outputs completed correctly. These layout tests were performed on the QGIS 3.34 test environment and do not establish QGIS 4 layout compatibility.
 
-- Kompatibilitas teruji pada seluruh rilis QGIS 3.x.
-- Kompatibilitas dengan QGIS 4 / Qt6 (disiapkan, belum diuji).
-- Kompatibilitas pada QGIS di bawah 3.34.
-- Kompatibilitas lintas Windows, macOS, dan Linux secara menyeluruh.
-- Ketersediaan seluruh algoritma Processing pada semua instalasi.
-- Dukungan permanen untuk semua model dan endpoint provider AI.
+A separate static package audit reported that all 40 Python files passed syntax parsing and no direct `exec()` or `eval()` calls were found in the plugin source. Static checks do not replace live runtime or security testing.
 
-## Rencana matriks kompatibilitas sebelum rilis publik
+This is not a full compatibility matrix across QGIS versions or operating systems.
 
-Untuk setiap versi QGIS yang ingin dinyatakan didukung, uji sekurang-kurangnya:
+## Beta usage recommendations
 
-1. Instalasi plugin dan aktivasi.
-2. Pembukaan panel dan dialog pengaturan.
-3. Penyimpanan API key dan tes koneksi provider.
-4. Pembacaan daftar layer dan inspeksi layer.
-5. Discovery dan inspeksi algoritma Processing.
-6. Validasi parameter salah, parameter tidak dikenal, dan enum.
-7. Eksekusi algoritma pada data uji.
-8. Penambahan output ke proyek dan penyimpanan proyek.
-9. Pemeriksaan Message Log dan penanganan error.
+- For initial trials, use the same QGIS version or a version close to the developer test environment.
+- Make copies of projects and data before using the plugin on important work.
+- Test in a separate QGIS profile first.
+- Make sure the required Processing providers are installed and enabled.
+- Make sure QGIS Authentication Manager and the Master Password are available when using cloud API keys.
+- Keep Tool-Only Execution enabled.
 
-Cantumkan hanya versi dan sistem operasi yang benar-benar telah diuji.
+## Claims that are not currently supported
+
+Based on the available evidence, this package must not claim:
+
+- Tested compatibility with every QGIS 3.x release.
+- Full compatibility with all QGIS 4 / Qt6 features (only the items listed under QGIS 4 / Qt6 status have partial test evidence).
+- Compatibility with QGIS versions earlier than 3.34.
+- Full cross-platform compatibility across Windows, macOS, and Linux.
+- Availability of every Processing algorithm on every QGIS installation.
+- Permanent support for all AI models and provider endpoints.
+
+## Compatibility test matrix for future releases
+
+For every QGIS version intended to be supported, test at least:
+
+1. Plugin installation and activation.
+2. Opening the panel and Settings dialog.
+3. API key storage and provider connection test.
+4. Reading the layer list and inspecting layers.
+5. Processing algorithm discovery and inspection.
+6. Validation of invalid parameters, unknown parameters, and enum values.
+7. Running algorithms on test data.
+8. Adding outputs to the project and saving the project.
+9. Message Log inspection and error handling.
+
+List only QGIS versions and operating systems that have actually been tested.

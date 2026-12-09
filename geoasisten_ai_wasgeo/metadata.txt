@@ -1,23 +1,20 @@
 [general]
 name=GeoAsisten AI by Wasgeo
 qgisMinimumVersion=3.34
-# Sengaja dibatasi ke QGIS 3.x. Kode sudah disiapkan untuk Qt6/QGIS 4 tetapi BELUM diuji di QGIS 4.
-# Naikkan menjadi 4.99 hanya setelah checklist di docs/KOMPATIBILITAS_QGIS.md lulus di QGIS 4.
-# (Flag supportsQt6 sudah tidak dikenali QGIS; kompatibilitas ditentukan oleh rentang versi ini.)
-qgisMaximumVersion=3.99
-description=Asisten AI untuk analisis, pengolahan, dan pemetaan otomatis di QGIS.
-version=0.1
+# Metadata allows installation on QGIS versions up to 4.99. QGIS 4.4.0 has only been partially tested; this declaration does not imply full QGIS 4 compatibility. See docs/KOMPATIBILITAS_QGIS.md.
+qgisMaximumVersion=4.99
+description=AI-powered assistant for geospatial analysis, data processing, and mapping in QGIS.
+version=0.3
 author=wasgeo
 email=wawasangeospasial@gmail.com
-about=GeoAsisten AI membantu pengguna berinteraksi dengan proyek QGIS, menemukan algoritma Processing, menjalankan tool geospasial, dan membuat keluaran pemetaan. Seluruh tindakan dijalankan melalui tool terstruktur (Tool-Only Execution); plugin tidak menjalankan kode Python buatan AI secara langsung. Namun asisten dapat memanggil algoritma Processing apa pun yang terpasang (termasuk yang menerima kode Python, unduhan, atau SQL, serta script dan model buatan pengguna) tanpa konfirmasi per algoritma. Setiap aksi AI dapat diperiksa lewat tombol Rincian Aksi. Versi beta: gunakan salinan data, jangan buka data dari sumber tidak tepercaya saat asisten aktif, dan tinjau setiap aksi AI. Lisensi: GNU General Public License versi 2 atau lebih baru (GPL-2.0-or-later).
-changelog=0.1 (beta) - Rilis uji coba terbatas. Hanya mode Tool-Only (jalur exec() dihapus), API key Gemini dikirim lewat header, minimum QGIS 3.34, maksimum 3.99 (QGIS 4/Qt6 disiapkan tetapi belum diuji), layout peta A4 dirapikan (bingkai halaman, peta penuh, kotak informasi di kanan untuk lanskap dan di bawah untuk potret), ekspor layout meminta konfirmasi bila file tujuan sudah ada, rincian aksi AI dapat dilihat lewat tombol Rincian Aksi.
+about=GeoAsisten AI helps users interact with QGIS projects, discover Processing algorithms, run geospatial tools, and create map outputs. All actions use structured tools (Tool-Only Execution); the plugin does not directly execute AI-generated Python code. Algorithms that execute code, download data, access SQL/databases, use user-created scripts/models, or come from third-party providers require user confirmation first. When using a cloud AI provider, messages and project context—including layer names, field names, sample attribute values, and tool results—are sent to that provider. The plugin does not display a separate consent dialog before sending this information; ensure that your data is permitted to be shared. Review AI operations using the Action Details button. This is beta software: use copies of your data, do not open untrusted data while the assistant is active, and review every action. License: GNU General Public License v2.0 or later (GPL-2.0-or-later).
+changelog=0.3 - Fixed tool_verify_output_layer registration and added selected_count reporting. Updated prompt behavior while retaining confirmation for risky operations and treating project data as untrusted input. Added 14 tools for attribute reading, layer management, labels, duplication, edit sessions, project creation/opening, and measurement. Developer-reported live tests on QGIS 3.34 include non-Processing tools, Buffer-Clip-Dissolve workflows, Excel-to-vector joins, and A4/A3 portrait and landscape PDF layouts. Security self-test: 8 passed, 0 failed, 0 warnings on QGIS 3.34.11 and in the latest QGIS 4.4.0 test. See documentation for scope and limitations. 0.2 (beta) - Added confirmation for potentially risky Processing algorithms and improved algorithm discovery, connection-status detection, and project saving. QGIS 4.4.0 received partial manual testing; QGIS 4 is not currently declared as supported. 0.1 (beta) - Initial limited beta. Tool-Only Execution only; direct exec() execution was removed. Gemini API keys are sent in an HTTP header. Minimum QGIS version set to 3.34, with initial A4 layout improvements.
 hasProcessingProvider=no
 tags=ai, agent, chat, llm, automation, pyqgis, assistant, geospatial
 icon=icon.png
 experimental=True
 deprecated=False
 server=False
-# Isi sebelum mengunggah ke repositori resmi plugin QGIS:
-#homepage=
-#repository=
-#tracker=
+homepage=https://github.com/wawasangeospasial-ai/GeoAsisten-AI
+repository=https://github.com/wawasangeospasial-ai/GeoAsisten-AI
+tracker=https://github.com/wawasangeospasial-ai/GeoAsisten-AI/issues

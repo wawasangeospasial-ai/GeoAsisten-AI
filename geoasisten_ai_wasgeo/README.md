@@ -1,83 +1,93 @@
-# GeoAsisten AI by Wasgeo — Beta 0.1
+# GeoAsisten AI by Wasgeo — Beta 0.3
 
-GeoAsisten adalah plugin QGIS yang menyediakan antarmuka asisten AI untuk membantu pengguna bekerja dengan proyek QGIS, menemukan algoritma Processing, menjalankan tool geospasial, dan membuat keluaran pemetaan.
+GeoAsisten AI is a QGIS plugin that provides an AI assistant interface to help users work with QGIS projects, discover Processing algorithms, run geospatial tools, and create map outputs.
 
-> **Status:** kandidat beta untuk uji coba terbatas. Bukan pernyataan bahwa plugin telah tervalidasi untuk semua versi QGIS atau semua provider AI.
+> **Status:** Beta software for limited testing. The plugin has not been validated against every QGIS release, operating system, AI provider, or model.
 
-## Isi paket
+## Package contents
 
-- `geoasisten_ai_wasgeo/` — folder plugin untuk QGIS.
-- `README.txt` — petunjuk singkat yang disertakan dalam paket plugin.
-- `docs/PANDUAN_API_KEY.md` — konfigurasi provider dan kredensial.
-- `docs/FITUR_DAN_CATATAN_RILIS.md` — fitur dan catatan rilis.
-- `docs/KOMPATIBILITAS_QGIS.md` — versi QGIS dan batasan yang diketahui.
+- `geoasisten_ai_wasgeo/` — the QGIS plugin directory.
+- `docs/STRUKTUR_KODE.md` — code structure and guidance for adding tools.
+- `README.txt` — a short guide included with the plugin package.
+- `docs/PANDUAN_API_KEY.md` — provider and credential configuration.
+- `docs/FITUR_DAN_CATATAN_RILIS.md` — feature list and release notes.
+- `docs/KOMPATIBILITAS_QGIS.md` — QGIS compatibility information and known limitations.
 
-## Persyaratan awal
+## Requirements
 
-- QGIS Desktop **3.34 atau lebih baru** dengan Processing aktif.
-- Koneksi jaringan ke provider AI, kecuali menggunakan provider lokal.
-- API key aktif untuk provider cloud yang dipilih.
-- QGIS Authentication Manager aktif dan Master Password QGIS telah dikonfigurasi untuk menyimpan API key dengan aman.
+- QGIS Desktop **3.34** or later, with Processing enabled. The metadata maximum is **4.99**; QGIS 4 compatibility has only been partially tested.
+- Network access to the selected AI provider, unless using a local provider.
+- An active API key for the selected cloud provider.
+- QGIS Authentication Manager enabled and a QGIS Master Password configured to store API keys securely.
 
-## Instalasi dari ZIP
+The plugin metadata permits installation on QGIS versions up to **4.99**. QGIS 4.4.0 has received partial manual testing only; this metadata setting does not mean that full QGIS 4 compatibility has been established. See `docs/KOMPATIBILITAS_QGIS.md` for tested features and limitations.
 
-1. Unduh file `GeoAsisten_AI_by_Wasgeo_Beta_0_1.zip`.
-2. Buka QGIS.
-3. Pilih **Plugins → Manage and Install Plugins…**.
-4. Buka tab **Install from ZIP**.
-5. Pilih ZIP plugin yang dibagikan.
-6. Klik **Install Plugin**.
-7. Pastikan plugin GeoAsisten AI by Wasgeo aktif pada daftar plugin.
-8. Buka panel GeoAsisten dari menu/toolbar plugin.
+## Install from ZIP
 
-Jika QGIS menolak ZIP, pastikan struktur arsip memiliki satu folder plugin bernama `geoasisten_ai_wasgeo` pada tingkat teratas dan berisi `metadata.txt`, `__init__.py`, serta berkas plugin lainnya.
+1. Download the plugin ZIP package provided for this release (for example, `GeoAsisten_AI_0_3_QGIS_Plugin_Release_Candidate.zip`).
+2. Open QGIS.
+3. Select **Plugins → Manage and Install Plugins…**.
+4. Open the **Install from ZIP** tab.
+5. Select the GeoAsisten AI plugin ZIP file.
+6. Click **Install Plugin**.
+7. Make sure GeoAsisten AI by Wasgeo is enabled in the plugin list.
+8. Open the GeoAsisten panel from the plugin menu or toolbar.
 
-## Konfigurasi awal
+If QGIS rejects the ZIP, check that the archive contains one top-level plugin directory named `geoasisten_ai_wasgeo`, with `metadata.txt`, `__init__.py`, and the other plugin files inside it.
 
-1. Buka panel GeoAsisten.
-2. Buka **Pengaturan**.
-3. Pilih provider AI.
-4. Periksa **Base URL** dan pilih model yang sesuai.
-5. Masukkan API key untuk provider cloud. API key tidak diperlukan untuk preset lokal yang tidak menggunakannya.
-6. Klik **Tes Koneksi** dan pastikan status berhasil.
-7. Klik **Simpan**.
-8. Lihat `docs/PANDUAN_API_KEY.md` untuk detail provider dan keamanan kredensial.
+## Initial configuration
 
-## Penggunaan awal yang disarankan
+1. Open the GeoAsisten panel.
+2. Open **Settings**.
+3. Select an AI provider.
+4. Check the **Base URL** and choose a suitable model.
+5. Enter an API key for a cloud provider. An API key is not required for local presets that do not use one.
+6. Click **Test Connection** and confirm that the test succeeds.
+7. Click **Save**.
+8. See `docs/PANDUAN_API_KEY.md` for provider configuration and credential security details.
 
-Mulai dengan permintaan yang tidak mengubah proyek, misalnya:
-- “Tampilkan daftar layer pada proyek saat ini.”
-- “Periksa layer jalan_uji.”
-- “Cari algoritma Processing yang berkaitan dengan slope.”
-- “Periksa parameter algoritma native:buffer. Jangan jalankan.”
+## Suggested first requests
 
-Sebelum menjalankan algoritma yang mengubah data/proyek, periksa layer input, parameter, satuan, dan lokasi output. Simpan salinan proyek/data penting.
+Start with requests that do not modify the project, for example:
 
-## Keamanan
+- “List the layers in the current project.”
+- “Inspect the `jalan_uji` layer.”
+- “Find Processing algorithms related to slope.”
+- “Inspect the parameters of `native:buffer`; do not run it.”
 
-- **Tool-Only Execution** adalah satu-satunya mode eksekusi. Plugin tidak menjalankan kode Python buatan AI secara langsung; jalur kompatibilitas lama `exec()` telah dihapus dan semua tindakan berjalan lewat tool terstruktur.
-- **Batasan penting:** asisten dapat memanggil algoritma Processing apa pun yang terpasang di QGIS Anda tanpa konfirmasi per algoritma. Konfirmasi hanya diminta untuk tindakan tertentu, misalnya menimpa file atau menghapus layer. Sebagian algoritma menerima kode atau perintah lewat parameternya, misalnya `qgis:advancedpythonfieldcalculator` (kode Python), algoritma pengunduh file, eksekusi SQL, dan impor ke basis data, begitu juga script atau model Processing buatan Anda. Artinya AI dapat secara tidak langsung memicu eksekusi kode, unduhan, atau perubahan basis data.
-- **Rincian Aksi:** tombol **Rincian Aksi (n)** di samping status membuka daftar semua tool yang dijalankan AI pada sesi aktif: ringkasan per langkah (nama tool, algoritma, status) serta argumen dan hasil lengkap. Angka `n` bertambah setiap kali AI menjalankan tool. Aksi yang menyentuh kode, jaringan, basis data, atau file diberi tanda ⚠; tanda itu hanya penanda informasi, bukan penilaian aman atau tidak aman. Isinya dibuat plugin dari data eksekusi nyata, bukan dari teks tulisan AI. Chat sendiri tidak menampilkan blok aksi, dan rincian baru tersedia setelah aksi dijalankan, bukan sebelumnya, jadi klik tombol untuk memeriksa apa yang dikerjakan AI. Salinan yang sama masuk ke QGIS Message Log (tab “GeoAsisten AI”). Gunakan tombol Stop bila ada aksi yang tidak Anda inginkan.
-- **Isi data dapat memengaruhi AI.** Teks di dalam data (nama layer, nama kolom, isi atribut) ikut dibaca AI dan bisa berisi instruksi tersembunyi. Jangan membuka data dari sumber yang tidak Anda percayai saat asisten aktif, dan gunakan salinan data.
-- API key provider cloud disimpan melalui QGIS Authentication Manager dengan enkripsi QGIS; jangan menaruh API key di tangkapan layar, log, proyek, atau pesan dukungan.
-- Gunakan HTTPS untuk endpoint provider jarak jauh. HTTP dibatasi untuk endpoint lokal seperti localhost.
-- AI dapat membuat kesalahan. Tinjau setiap tindakan, parameter, dan output sebelum digunakan dalam pekerjaan produksi.
+Before running an algorithm that changes data or the project, check the input layers, parameters, units, and output location. Keep backups of important projects and data.
 
-## Dukungan dan pelaporan masalah
+## Security
 
-Saat melaporkan masalah, sertakan:
-- versi QGIS dan sistem operasi;
-- provider dan nama model (jangan sertakan API key);
-- langkah untuk mereproduksi;
-- pesan kesalahan dan potongan Message Log yang relevan setelah menyamarkan informasi sensitif;
-- apakah masalah terjadi pada profil QGIS baru.
+- **Tool-Only Execution** is the only execution mode. The plugin does not directly execute AI-generated Python code; the legacy `exec()` compatibility path has been removed. Actions are performed through structured tools.
+- **Confirmation for potentially risky algorithms:** algorithms that execute code, download or upload data, run SQL or access databases, use user-created scripts/models/projects, or come from third-party providers require user confirmation first. The dialog shows the algorithm, reason, and parameters, including code where applicable. The algorithm is not run without approval. Other algorithms (for example, buffer, clip, and slope) do not normally require this confirmation. Confirmation is also triggered by selected parameter content, including non-empty free-text parameters named EXTRA/CODE/FORMULA/SQL/PIPELINE/COMMAND/SCRIPT, network URLs, and input/output paths outside the project, home, and temporary folders. These checks cannot cover every possible risk. Review every action in Action Details.
+- **Other confirmations:** overwriting files (layers, projects, and exports) and deleting layers.
+- **Action Details:** the **Action Details (n)** button beside the status opens the list of tools run by the AI in the active session. It shows a per-step summary (tool name, algorithm, and status), as well as full arguments and results. The counter increases whenever the AI runs a tool. Actions involving code, network access, databases, or files are marked with an informational warning symbol; this is not a safety verdict. Details are generated by the plugin from actual execution data, not AI-written chat text. The same information is written to the QGIS Message Log (the “GeoAsisten AI” tab). Use **Stop** to interrupt an action sequence.
+- **Project data can influence the AI.** Text in data (layer names, field names, and attribute values) is read by the AI and could contain hidden instructions. Do not open data from untrusted sources while the assistant is active, and work with copies of your data.
+- Cloud-provider API keys are stored through QGIS Authentication Manager. Do not include API keys in screenshots, logs, projects, or support messages.
+- Use HTTPS for remote provider endpoints. HTTP is restricted to local endpoints such as `localhost`.
+- AI systems can make mistakes. Review every action, parameter, and output before using results in production work.
 
-Jangan mengirim API key, Master Password, data geospasial rahasia, atau proyek yang berisi informasi sensitif.
+## Data privacy
 
-## Versi dan kompatibilitas
+When using an internet-based AI provider (such as Anthropic, OpenAI, or Gemini), the plugin sends the provider messages and conversation history, layer names, geometry types, CRS information, feature counts, field names and types, **sample attribute values**, and tool results (for example, unique values, file paths, and algorithm outputs). The plugin does not display a separate consent dialog before sending this information. You are responsible for deciding whether your project data may be shared with the selected provider. Local models (such as Ollama, LM Studio, or a server running on localhost) do not send data outside your computer through the local connection. Data retention and subsequent use are governed by the selected AI provider. For confidential or sensitive data, use a local model or do not use this plugin.
 
-Versi metadata plugin di paket ini adalah **0.1** dan `qgisMinimumVersion` adalah **3.34**, sesuai lingkungan pengujian pengembang. `qgisMaximumVersion` adalah **3.99**. Versi QGIS 3.x lain belum diuji. QGIS 4 / Qt6 sudah disiapkan di kode tetapi **belum diuji**, sehingga plugin belum dinyatakan kompatibel dengan QGIS 4. Lihat `docs/KOMPATIBILITAS_QGIS.md`.
+## Support and issue reports
 
-## Lisensi
+When reporting an issue, include:
 
-GeoAsisten AI by Wasgeo dirilis di bawah GNU General Public License versi 2 atau (sesuai pilihan Anda) versi yang lebih baru. Teks lengkap ada pada berkas `LICENSE`.
+- QGIS version and operating system;
+- provider and model name (never include an API key);
+- steps to reproduce the issue;
+- relevant error messages and Message Log excerpts, after removing sensitive information;
+- whether the issue also occurs in a new QGIS profile.
+
+Never send an API key, QGIS Master Password, confidential geospatial data, or a project containing sensitive information.
+
+## Version and compatibility
+
+The plugin metadata version is **0.3**. The declared minimum QGIS version is **3.34** and the declared maximum is **4.99**. The main live test environment is QGIS 3.34 on Windows. QGIS 4.4.0 has received partial manual testing, but the full QGIS 4 compatibility test matrix has not been completed. The metadata maximum is an installation-version declaration, not a claim of full QGIS 4 support. Other QGIS versions and macOS/Linux have not been fully tested. See `docs/KOMPATIBILITAS_QGIS.md` for details.
+
+## License
+
+GeoAsisten AI by Wasgeo is distributed under the GNU General Public License version 2 or, at your option, any later version (GPL-2.0-or-later). See the `LICENSE` file for the full license text.

@@ -1,89 +1,89 @@
-# Panduan konfigurasi provider dan API key
+# AI Provider and API Key Configuration Guide
 
-## 1. Buka pengaturan GeoAsisten
+## 1. Open GeoAsisten settings
 
-1. Buka QGIS dan panel GeoAsisten.
-2. Buka **Pengaturan**.
-3. Pada dialog pengaturan, tersedia bidang **Provider**, **Base URL**, **API Key**, **Model**, tombol **Perbarui Model**, tombol **Tes Koneksi**, serta **Simpan**.
+1. Open QGIS and the GeoAsisten panel.
+2. Open **Settings**.
+3. The settings dialog provides **Provider**, **Base URL**, **API Key**, and **Model** fields, as well as **Refresh Models**, **Test Connection**, and **Save** buttons.
 
-Nama menu untuk membuka panel dapat sedikit berbeda bergantung pada antarmuka QGIS dan pemasangan plugin.
+The menu or toolbar entry used to open the panel may vary slightly depending on the QGIS interface and plugin installation.
 
-## 2. Pilih provider
+## 2. Select a provider
 
-Preset provider yang terdapat dalam kode paket ini:
+The package includes the following provider presets:
 
-| Provider | Base URL default | API key |
+| Provider | Default Base URL | API key |
 |---|---|---|
-| Anthropic | `https://api.anthropic.com/v1` | Wajib |
-| OpenAI | `https://api.openai.com/v1` | Wajib |
-| Groq | `https://api.groq.com/openai/v1` | Wajib |
-| OpenRouter | `https://openrouter.ai/api/v1` | Wajib |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | Wajib |
-| Google Gemini (OpenAI-Compat) | `https://generativelanguage.googleapis.com/v1beta/openai` | Wajib |
-| DeepSeek | `https://api.deepseek.com/v1` | Wajib |
-| Mistral | `https://api.mistral.ai/v1` | Wajib |
-| xAI (Grok) | `https://api.x.ai/v1` | Wajib |
-| Ollama (Local) | `http://localhost:11434` | Tidak wajib |
-| LM Studio | `http://localhost:1234/v1` | Tidak wajib |
-| Custom / OpenAI-Compatible | `http://localhost:8000/v1` | Tidak wajib secara preset; bergantung server |
+| Anthropic | `https://api.anthropic.com/v1` | Required |
+| OpenAI | `https://api.openai.com/v1` | Required |
+| Groq | `https://api.groq.com/openai/v1` | Required |
+| OpenRouter | `https://openrouter.ai/api/v1` | Required |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | Required |
+| Google Gemini (OpenAI-Compatible) | `https://generativelanguage.googleapis.com/v1beta/openai` | Required |
+| DeepSeek | `https://api.deepseek.com/v1` | Required |
+| Mistral | `https://api.mistral.ai/v1` | Required |
+| xAI (Grok) | `https://api.x.ai/v1` | Required |
+| Ollama (Local) | `http://localhost:11434` | Not required |
+| LM Studio | `http://localhost:1234/v1` | Not required |
+| Custom / OpenAI-Compatible | `http://localhost:8000/v1` | Not required by the preset; depends on the server |
 
-Base URL dan daftar model dapat berubah mengikuti layanan provider. Periksa dokumentasi provider untuk endpoint dan model yang masih aktif. Model yang ditampilkan plugin berasal dari preset/cache atau hasil permintaan ke provider.
+Base URLs and model lists may change as provider services evolve. Check the provider's documentation for currently supported endpoints and models. Models displayed by the plugin may come from presets/cache or from a request to the provider.
 
-## 3. Siapkan QGIS Authentication Manager
+## 3. Configure QGIS Authentication Manager
 
-API key disimpan menggunakan QGIS Authentication Manager, bukan sebagai teks biasa di pengaturan plugin.
+API keys are stored using QGIS Authentication Manager rather than as plain text in the plugin settings.
 
-Sebelum menyimpan API key cloud:
+Before saving a cloud API key:
 
-1. Buka pengaturan autentikasi QGIS (Authentication) melalui pengaturan QGIS.
-2. Konfigurasikan Master Password QGIS.
-3. Pastikan Master Password dapat dibuka/diverifikasi oleh QGIS.
-4. Pastikan Authentication Manager tidak dinonaktifkan.
-5. Kembali ke dialog pengaturan GeoAsisten.
+1. Open QGIS authentication settings.
+2. Configure the QGIS Master Password.
+3. Make sure QGIS can unlock or verify the Master Password.
+4. Make sure Authentication Manager is enabled.
+5. Return to the GeoAsisten settings dialog.
 
-Jika QGIS meminta Master Password, masukkan melalui dialog resmi QGIS. Jangan menuliskannya di chat, log, proyek, atau dokumen.
+If QGIS requests the Master Password, enter it only in the official QGIS dialog. Do not put it in chat, logs, projects, or documentation.
 
-## 4. Masukkan API key dan tes koneksi
+## 4. Enter an API key and test the connection
 
-1. Pilih provider yang digunakan.
-2. Periksa Base URL.
-3. Masukkan API key ke bidang **API Key**. Bidang ini menggunakan mode password sehingga karakter disamarkan.
-4. Klik **Perbarui Model** untuk meminta daftar model yang tersedia, jika didukung provider.
-5. Pilih model dari daftar.
-6. Klik **Tes Koneksi**.
-7. Pastikan status menunjukkan koneksi/model berhasil.
-8. Klik **Simpan** untuk menyimpan konfigurasi.
+1. Select the provider you want to use.
+2. Check the Base URL.
+3. Enter the API key in the **API Key** field. The field uses password-style masking.
+4. Click **Refresh Models** to request the available model list, if supported by the provider.
+5. Select a model from the list.
+6. Click **Test Connection**.
+7. Confirm that the status indicates a successful connection/model test.
+8. Click **Save** to store the configuration.
 
-Untuk Ollama atau LM Studio, jalankan server lokal terlebih dahulu dan pastikan alamat/port sesuai. API key biasanya tidak diperlukan untuk preset lokal.
+For Ollama or LM Studio, start the local server first and make sure the address and port are correct. An API key is usually not required for the local presets.
 
-## 5. Keamanan API key
+## 5. API key security
 
-- Jangan pernah membagikan API key atau Master Password.
-- Jangan menaruh kredensial di tangkapan layar atau laporan bug.
-- Jangan mengirim ZIP profil QGIS yang mungkin berisi data autentikasi.
-- Gunakan endpoint HTTPS untuk provider jarak jauh.
-- Untuk Google Gemini, API key dikirim melalui header HTTP `x-goog-api-key`, bukan lewat parameter URL.
-- Kode plugin memvalidasi URL: HTTP hanya diizinkan untuk host lokal seperti `localhost`, `127.0.0.1`, dan `::1`.
-- Jika Master Password tidak tersedia atau Authentication Manager gagal, penyimpanan API key dapat gagal. Selesaikan masalah autentikasi QGIS, lalu ulangi penyimpanan.
+- Never share your API key or QGIS Master Password.
+- Do not include credentials in screenshots or bug reports.
+- Do not share a QGIS profile ZIP that may contain authentication data.
+- Use HTTPS for remote provider endpoints.
+- For Google Gemini, the API key is sent through the HTTP `x-goog-api-key` header, not as a URL parameter.
+- The plugin validates endpoint URLs: HTTP is allowed only for local hosts such as `localhost`, `127.0.0.1`, and `::1`.
+- If the Master Password is unavailable or Authentication Manager fails, saving the API key may fail. Resolve the QGIS authentication issue and try saving again.
 
-## 6. Pemecahan masalah
+## 6. Troubleshooting
 
-**Tes koneksi gagal**
-- Periksa koneksi internet atau status server lokal.
-- Periksa provider, Base URL, dan model.
-- Klik **Perbarui Model**, lalu pilih model yang benar.
-- Pastikan API key aktif dan memiliki akses/kuota pada provider.
+**Connection test failed**
+- Check your internet connection or local server status.
+- Check the provider, Base URL, and model.
+- Click **Refresh Models**, then select the correct model.
+- Make sure the API key is active and has access/quota with the provider.
 
-**API key tidak dapat disimpan**
-- Pastikan QGIS Authentication Manager aktif.
-- Pastikan Master Password sudah dikonfigurasi dan dapat dibuka.
-- Jangan menyalin API key ke pengaturan lain sebagai jalan pintas.
+**The API key cannot be saved**
+- Make sure QGIS Authentication Manager is enabled.
+- Make sure the Master Password has been configured and can be unlocked.
+- Do not copy the API key into another settings field as a workaround.
 
-**Model lokal tidak ditemukan**
-- Pastikan Ollama/LM Studio sedang berjalan.
-- Pastikan model sudah diunduh/dimuat di server lokal.
-- Periksa port dan Base URL.
+**A local model cannot be found**
+- Make sure Ollama or LM Studio is running.
+- Make sure the model has been downloaded/loaded on the local server.
+- Check the port and Base URL.
 
-## 7. Catatan biaya dan privasi
+## 7. Cost and privacy notes
 
-Penggunaan provider cloud dapat menimbulkan biaya sesuai ketentuan provider. Data prompt dan konteks yang dikirim ke provider diproses sesuai kebijakan privasi provider tersebut. Jangan kirim data geospasial atau informasi sensitif tanpa otorisasi.
+Using a cloud provider may incur charges under that provider's pricing and terms. Prompts and project context sent to the provider are processed under that provider's privacy policy. Do not send geospatial or other sensitive information without authorization.
