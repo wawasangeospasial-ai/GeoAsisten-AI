@@ -1,8 +1,8 @@
-# GeoAsisten AI by Wasgeo — Beta 0.3.2
+# GeoAsisten AI by Wasgeo 1.0.0
 
 GeoAsisten AI is a QGIS plugin that provides an AI assistant interface to help users work with QGIS projects, discover Processing algorithms, run geospatial tools, and create map outputs.
 
-> **Status:** Beta software for limited testing. The plugin has not been validated against every QGIS release, operating system, AI provider, or model.
+> **Status:** Tested mainly on QGIS 3.34 (Windows). The plugin has not been validated against every QGIS release, operating system, AI provider, or model.
 
 ## Package contents
 
@@ -86,7 +86,7 @@ Never send an API key, QGIS Master Password, confidential geospatial data, or a 
 
 ## Version and compatibility
 
-The plugin metadata version is **0.3.2**. The declared minimum QGIS version is **3.34** and the declared maximum is **4.99**. The main live test environment is QGIS 3.34 on Windows. QGIS 4.4.0 has received partial manual testing, but the full QGIS 4 compatibility test matrix has not been completed. The metadata maximum is an installation-version declaration, not a claim of full QGIS 4 support. Other QGIS versions and macOS/Linux have not been fully tested. See `docs/KOMPATIBILITAS_QGIS.md` for details.
+The plugin metadata version is **1.0.0**. The declared minimum QGIS version is **3.34** and the declared maximum is **4.99**. The main live test environment is QGIS 3.34 on Windows. QGIS 4.4.0 has received partial manual testing, but the full QGIS 4 compatibility test matrix has not been completed. The metadata maximum is an installation-version declaration, not a claim of full QGIS 4 support. Other QGIS versions and macOS/Linux have not been fully tested. See `docs/KOMPATIBILITAS_QGIS.md` for details.
 
 ## License
 

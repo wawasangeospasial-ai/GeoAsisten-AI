@@ -3,8 +3,8 @@
 ## Package information
 
 - Name: GeoAsisten AI by Wasgeo
-- Plugin metadata version: 0.3.2
-- Recommended distribution status: Beta / limited testing
+- Plugin metadata version: 1.0.0
+- Distribution status: public release (`experimental=False`); mainly tested on QGIS 3.34 on Windows
 - Metadata author: wasgeo
 - `qgisMinimumVersion`: 3.34
 - `qgisMaximumVersion`: 4.99 (QGIS 4.4.0 has partial manual test coverage only; the metadata maximum does not claim full QGIS 4 compatibility. See `KOMPATIBILITAS_QGIS.md`.)
@@ -37,7 +37,7 @@ The parameter-validation scenarios involving `SEGMENTS="abc"`, `PARAMETER_TIDAK_
 
 The A4/A3 layout results above are developer/user-reported live test results. They do not establish layout compatibility on QGIS 4, macOS, or Linux.
 
-## Changes included in the beta package
+## Changes included in the package
 
 - Clarified instructions requiring the AI to present all parameter metadata returned by `tool_inspect_algorithm`.
 - Clarified that the AI must not remove, ignore, or automatically correct invalid parameters.
@@ -48,7 +48,7 @@ The A4/A3 layout results above are developer/user-reported live test results. Th
 - Google Gemini API keys are sent through the `x-goog-api-key` header, not URL parameters.
 - Removed dead code left over from the legacy code-execution mode (AST validator, restricted builtins, old prompts, and the `kode` response key).
 - Added initial Qt6/QGIS 4 compatibility changes (scoped enums, no top-level `QVariant` import, and `QAction` imported from `QtGui`). QGIS 4 compatibility remains partial; see `KOMPATIBILITAS_QGIS.md`.
-- Raised the minimum QGIS version to 3.34; added the LICENSE file (GPL v2 or later); completed metadata; kept `experimental=True` during beta.
+- Raised the minimum QGIS version to 3.34; added the LICENSE file (GPL v2 or later); completed metadata; kept `experimental=True` until 0.3.2.
 
 ## Known limitations
 
@@ -59,7 +59,7 @@ The A4/A3 layout results above are developer/user-reported live test results. Th
 - A correct AI response is not always independent proof that an algorithm was never called; inspect the execution log when auditing tool behavior.
 - The plugin does not provide a direct tool to edit attribute values or add/delete features. Edit mode controls the editing session; actual editing is still performed through QGIS or Processing algorithms.
 
-## Release notes 0.1 — Beta
+## Release notes 0.1
 
 This package combined the plugin version used as the basis for developer testing, improvements to Processing algorithm inspection metadata, and stricter parameter validation. It did not claim that every QGIS/provider/model combination had been tested.
 
@@ -83,11 +83,15 @@ Before public distribution, test the QGIS versions you intend to support and rev
 - The icon was resized to 128 × 128 pixels.
 - Partial manual testing was reported on QGIS 4.4.0 (Windows 11); see `KOMPATIBILITAS_QGIS.md`.
 
+## Release notes 1.0.0
+
+- First stable release. The plugin is no longer flagged as experimental (`experimental=False` in `metadata.txt`) so it appears in the Plugin Manager without enabling experimental plugins. Code is identical to 0.3.2.
+
 ## Release notes 0.3.2
 
 - **Security scan fixes (no feature changes):** all HTTP requests now go through `safe_urlopen()`, which only allows `http`/`https` URLs. Silent `except Exception: pass/continue` blocks now log to the QGIS message log via `swallow()`. The self-test no longer contains a literal secret-like string (a random value is generated at runtime). Flake8 style issues (E731, E741) were fixed.
 - Versions 0.3.1 and 0.3.2 contain the same changes; 0.3.2 only corrects a remaining secret-detection false positive in `core/self_test.py`.
-- The test results listed under Release notes 0.3 were reported on version 0.3 and have not been repeated for 0.3.2.
+- The test results listed under Release notes 0.3 were reported on version 0.3 and have not been repeated for 0.3.2 or 1.0.0.
 
 ## Release notes 0.3
 

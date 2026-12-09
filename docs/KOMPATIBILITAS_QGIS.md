@@ -6,7 +6,7 @@ The package `metadata.txt` declares:
 
 - `qgisMinimumVersion=3.34`
 - `qgisMaximumVersion=4.99`
-- `version=0.3.2`
+- `version=1.0.0`
 
 QGIS 3.34 is the minimum declared version and matches the primary developer test environment. The code uses APIs available in QGIS 3.30 and later (`Qgis.LayerType`, `Qgis.GeometryType`, `Qgis.DistanceUnit`, and `writeAsVectorFormatV3`) and Python 3.9 or later (`str.removeprefix`). Versions older than QGIS 3.34 are not declared as supported. Versions between 3.30 and 3.34 may work but have not been tested.
 
@@ -49,7 +49,7 @@ The following checks are still required before claiming full QGIS 4 compatibilit
 
 ## Known test environments
 
-The primary live test environment for the current 0.3.x release (security results were reported on 0.3; 0.3.1–0.3.2 only changed code hygiene, see release notes) is QGIS 3.34.11 on Windows. The developer also reported installation/configuration on a new QGIS profile. QGIS 4.4.0 has partial test coverage. The latest reported security self-test on QGIS 4.4.0 passed 8 tests with 0 failures and 0 warnings; this does not establish full functional compatibility.
+The primary live test environment for the current 1.0.0 release (security self-test results were reported on 0.3; 0.3.1–1.0.0 only changed code hygiene and metadata, see release notes) is QGIS 3.34.11 on Windows. The developer also reported installation/configuration on a new QGIS profile. QGIS 4.4.0 has partial test coverage. The latest reported security self-test on QGIS 4.4.0 passed 8 tests with 0 failures and 0 warnings; this does not establish full functional compatibility.
 
 The following additional QGIS 3.34.11 live tests were reported for the 0.3 refactored package:
 
@@ -63,7 +63,7 @@ A separate static package audit reported that all 40 Python files passed syntax 
 
 This is not a full compatibility matrix across QGIS versions or operating systems.
 
-## Beta usage recommendations
+## Usage recommendations
 
 - For initial trials, use the same QGIS version or a version close to the developer test environment.
 - Make copies of projects and data before using the plugin on important work.

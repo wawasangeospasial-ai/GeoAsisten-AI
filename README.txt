@@ -1,4 +1,4 @@
-GEOASISTEN AI BY WASGEO — BETA 0.3.2
+GEOASISTEN AI BY WASGEO 1.0.0
 =====================================
 
 AI-powered assistant for geospatial analysis, data processing, and mapping in QGIS.
@@ -56,8 +56,8 @@ Log ("GeoAsisten AI" tab). Use Stop to interrupt an action sequence.
 
 RELEASE NOTES
 -------------
-Plugin metadata version: 0.3.2.
-This is beta software based on developer-reported internal tests.
+Plugin metadata version: 1.0.0.
+This software is based on developer-reported internal tests; mainly tested on QGIS 3.34 (Windows).
 The primary live test environment is QGIS 3.34 on Windows. QGIS 4.4.0
 has received partial manual testing; full QGIS 4 compatibility has not been
 established. The metadata declares qgisMinimumVersion=3.34 and
